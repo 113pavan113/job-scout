@@ -1,0 +1,55 @@
+name: Reply Watch
+
+on:
+  schedule:
+    - cron: "35 1-16 * * *"   # hourly, 07:05–22:05 IST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reply-watch
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Checkout private data
+        uses: actions/checkout@v4
+        with:
+          repository: 113pavan113/un-jobs-alert
+          token: ${{ secrets.DATA_REPO_TOKEN }}
+          path: data
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      # Prints counts only; mail details go to Telegram and the private repo.
+      - name: Check Gmail for employer replies
+        env:
+          JOB_DATA_DIR:       data
+          TELEGRAM_TOKEN:     ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID:   ${{ secrets.TELEGRAM_CHAT_ID }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python reply_watch.py || echo "reply-watch ended with an error."
+
+      - name: Save to the private repo
+        working-directory: data
+        run: |
+          git config user.name  "job-scout-bot"
+          git config user.email "job-scout-bot@users.noreply.github.com"
+          for f in replies_seen.json RESPONSES.md; do [ -e "$f" ] && git add "$f"; done
+          git diff --cached --quiet && exit 0
+          git commit -q -m "chore: reply watch [skip ci]"
+          for i in 1 2 3; do
+            git pull -q --rebase && git push -q && break
+            git rebase --abort 2>/dev/null; sleep 5
+          done
