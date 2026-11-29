@@ -1439,6 +1439,13 @@ LINKEDIN_COMPANIES = [
     "Invest India", "FICCI", "Confederation of Indian Industry", "Indo-German Chamber of Commerce",
     # 8 Sustainability standards
     "Solidaridad", "Rainforest Alliance", "IDH", "Control Union", "Fairtrade",
+    # 9 Agri and food multinationals (government affairs, regulatory, sourcing) — South India hubs
+    "Cargill", "ofi", "Olam", "Bayer", "Syngenta", "ITC Limited", "PepsiCo", "Nestle",
+    # 10 Commodity research / market intelligence
+    "Fitch Solutions", "Kpler", "Argus Media", "Euromonitor International",
+    # 11 Cooperatives, state-project consultancies, foreign missions
+    "Karnataka Milk Federation", "IPE Global", "Grant Thornton Bharat", "British High Commission",
+    "World Vegetable Center",
 ]
 LINKEDIN_COMPANY_PAGES = 2
 
@@ -1518,6 +1525,10 @@ LINKEDIN_BLR_QUERIES = [
     # plantations, livelihoods NGOs and policy institutes — search for them.
     "agtech", "agri value chain", "market linkages farmers", "agri sourcing",
     "commodity research analyst", "dairy", "plantation", "natural farming",
+    # Niches where the profile has a rare edge (29 Nov 2026)
+    "commodity analyst agriculture", "trade and investment adviser", "FSSAI regulatory",
+    "value chain specialist", "sustainable sourcing manager", "PMU agriculture",
+    "export promotion consultant", "cooperative", "market intelligence agriculture",
     "rural development", "climate resilience", "food systems",
     "policy research associate", "research associate agriculture",
     "think tank", "CSR programme manager", "partnerships manager development",
@@ -1597,6 +1608,11 @@ LINKEDIN_SOUTH_QUERIES = [
     "agriculture policy", "food security", "agribusiness", "trade policy",
     "rural livelihoods", "policy consultant", "government relations",
     "development sector", "agricultural export", "value chain",
+    "commodity analyst", "sustainable sourcing", "PMU consultant", "regulatory affairs food",
+]
+# Kochi: seafood, spices, coconut and rubber exports, Kerala state projects (KERA)
+LINKEDIN_KOCHI_QUERIES = [
+    "export", "seafood export", "spices", "agriculture", "value chain", "programme manager",
 ]
 
 # All-India sweep for the role families where the best posts sit outside
@@ -1622,6 +1638,7 @@ LINKEDIN_LOCATIONS = [
     ("Bengaluru, Karnataka, India", LINKEDIN_BLR_QUERIES),
     ("Hyderabad, Telangana, India", LINKEDIN_SOUTH_QUERIES),
     ("Chennai, Tamil Nadu, India",  LINKEDIN_SOUTH_QUERIES),
+    ("Kochi, Kerala, India",        LINKEDIN_KOCHI_QUERIES),
     ("Delhi, India",                LINKEDIN_DEL_QUERIES),
     ("India",                       LINKEDIN_INDIA_QUERIES),
     ("Mumbai, Maharashtra, India",  LINKEDIN_ROLE_QUERIES),
@@ -2598,6 +2615,8 @@ def main():
         # the keyword gates below were dropping "Government Relations Manager" at
         # non-agri companies, and Gemini's stricter scoring now does the filtering.
         if not j.get("non_fit") and TARGET_ROLE_TITLE.search(j["title"].replace("_", " ")):
+            return True
+        if j.get("public_body"):            # commodity boards, state projects, missions: titles are generic
             return True
         if j["relevance"] == "NO MATCH":
             return False
