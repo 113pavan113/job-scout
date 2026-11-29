@@ -33,7 +33,7 @@ NOT_EMPLOYER = re.compile(
     r'naukrialerts|jobalert|jobalerts|jobs-listings@linkedin|jobs-noreply@linkedin|'
     r'notifications?@linkedin|messages-noreply@linkedin|@iimjobs|@foundit|@monster|@shine\.com|'
     r'indeed\.com|glassdoor|notify-noreply@google|calendar-notification@google|'
-    r'minis\.naukri|info@naukri|@ambitionbox|michaelpage|newsletter|noreply@medium|'
+    r'@naukri\.com|naukri\.com>|@hirist|@instahyre|@apna|@timesjobs|@ambitionbox|michaelpage|newsletter|noreply@medium|'
     r'@nse\.co\.in|@bseindia|sharekhan|@axis|@hdfc|@icici|@sbi|makemytrip|flipkart|amazon\.in|'
     r'swiggy|zomato|uber|ola|paytm|phonepe|@substack|@quora|@youtube|@facebook|@instagram',
     re.IGNORECASE)
@@ -87,6 +87,8 @@ def _body(msg):
 def classify(sender, subject, body):
     """Return (kind, label) for an employer reply, or None."""
     if NOT_EMPLOYER.search(sender):
+        return None
+    if re.match(r'\W*job\s*[|/]', subject, re.I):     # job-board recruiter broadcast ("Job | X in Y")
         return None
     head = f"{subject} {body[:4000]}"
     if not ABOUT_APPLICATION.search(head):
