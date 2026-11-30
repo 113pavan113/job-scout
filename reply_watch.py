@@ -51,7 +51,8 @@ KINDS = [  # first match wins
         r'hackerrank|mettl|codility|\bshl\b|hirevue|video interview|complete the following', re.I)),
     ("rejection",  "🔴 rejected",   re.compile(
         r'unfortunately|we regret|not been selected|not (be )?moving forward|other candidates|'
-        r'decided to proceed with|position has been filled|not shortlisted', re.I)),
+        r'decided to proceed with|position has been filled|not shortlisted|'
+        r'not (be )?(proceeding|going forward)|pursue other|no longer (being )?considered|will not be progressing', re.I)),
 ]
 # "Thanks for applying, we will contact you if..." — an acknowledgement, not an invite
 ACK = re.compile(r'thank you (very much )?for (your )?(interest|applying|application)|'
