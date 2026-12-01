@@ -50,7 +50,7 @@ KINDS = [  # first match wins
         r'\bassessment\b|questionnaire|\bassignment\b|case study|written test|online test|aptitude|'
         r'hackerrank|mettl|codility|\bshl\b|hirevue|video interview|complete the following', re.I)),
     ("rejection",  "🔴 rejected",   re.compile(
-        r'unfortunately|we regret|not been selected|not (be )?moving forward|other candidates|'
+        r'unfortunately|we regret|regret to inform|not progressed further|not been selected|not (be )?moving forward|other candidates|'
         r'decided to proceed with|position has been filled|not shortlisted|'
         r'not (be )?(proceeding|going forward)|pursue other|no longer (being )?considered|will not be progressing', re.I)),
 ]
