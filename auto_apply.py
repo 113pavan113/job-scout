@@ -168,12 +168,33 @@ _NONSOUTH_TXT = re.compile(r'delhi|ncr|gurgaon|gurugram|noida|faridabad|ghaziaba
                            r'maharashtra|gujarat|rajasthan|uttar pradesh|bihar|haryana|punjab|odisha|'
                            r'west bengal|madhya pradesh|assam', re.I)
 NON_SOUTH_MIN_SCORE = 7
+# UN agencies, GIZ and similar international development employers (Pavan, 2 Dec 2026): in South India,
+# near the South (Goa, Pune) or remote, a "fairly relevant" fit of 3+ is enough to queue them, advisory
+# roles included. Elsewhere in India they still need the normal non-South bar.
+INTL_DEV_ORG = re.compile(
+    r'united nations|\bun\b|\bundp\b|\bunicef\b|\bunops\b|\bunfpa\b|\bunhcr\b|\bunesco\b|\bunido\b|'
+    r'\bunep\b|un women|un-habitat|\bfao\b|\bwfp\b|world food programme|\bifad\b|\bilo\b|\biom\b|'
+    r'world health organi[sz]ation|\bgiz\b|deutsche gesellschaft|\bkfw\b|world bank|\bifc\b|\bjica\b|'
+    r'\bfcdo\b|british high commission|german (embassy|consulate)', re.I)
+_NEAR_SOUTH_TXT = re.compile(r'\bgoa\b|panaji|\bpune\b', re.I)
+INTL_DEV_MIN_SCORE = 3
+
+
+def intl_dev_near_south(job):
+    """A UN / GIZ-type employer whose job is in South India, Goa/Pune, remote or an unnamed Indian city."""
+    if not INTL_DEV_ORG.search(job.get("org", "") or ""):
+        return False
+    where = f"{job.get('location', '')} {job.get('title', '')}"
+    return bool(_SOUTH_TXT.search(where) or _NEAR_SOUTH_TXT.search(where) or _REMOTE_TXT.search(where)
+                or not _NONSOUTH_TXT.search(where))
 
 
 def south_ok(job):
     """South India, remote, or unspecified city: normal bar. Other cities: fit 7+ only."""
     where = f"{job.get('location', '')} {job.get('title', '')}"
     if _SOUTH_TXT.search(where) or _REMOTE_TXT.search(where) or not _NONSOUTH_TXT.search(where):
+        return True
+    if intl_dev_near_south(job):
         return True
     return (job.get("ai_score") or 0) >= NON_SOUTH_MIN_SCORE
 
@@ -437,7 +458,7 @@ def eligible(job, is_bangalore):
     if score is None:
         if job.get("relevance") != "HIGH":
             return False
-    elif score < MIN_AI_SCORE:
+    elif score < (INTL_DEV_MIN_SCORE if intl_dev_near_south(job) else MIN_AI_SCORE):
         return False
     if JUNIOR_TITLE.search(job.get("title", "")) or NEVER_APPLY_ORGS.search(job.get("org", "")):
         return False
@@ -548,7 +569,8 @@ def _run(jobs, ai_call, fetch_page, fetch_bytes, notify, is_bangalore):
         loc = (j.get("location") or "").lower()
         if not (is_bangalore(j) or REMOTE.search(loc + " " + j.get("title", ""))):
             why["not in India/remote"] += 1
-        elif (j.get("ai_score") if j.get("ai_score") is not None else (8 if j.get("relevance") == "HIGH" else 0)) < MIN_AI_SCORE:
+        elif (j.get("ai_score") if j.get("ai_score") is not None else (8 if j.get("relevance") == "HIGH" else 0)) < (
+                INTL_DEV_MIN_SCORE if intl_dev_near_south(j) else MIN_AI_SCORE):
             why[f"fit below {MIN_AI_SCORE}"] += 1
         elif JUNIOR_TITLE.search(j.get("title", "")) or NEVER_APPLY_ORGS.search(j.get("org", "")):
             why["junior title"] += 1
