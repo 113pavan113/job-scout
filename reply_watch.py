@@ -50,7 +50,7 @@ KINDS = [  # first match wins
         r'\bassessment\b|questionnaire|\bassignment\b|case study|written test|online test|aptitude|'
         r'hackerrank|mettl|codility|\bshl\b|hirevue|video interview|complete the following', re.I)),
     ("rejection",  "🔴 rejected",   re.compile(
-        r'unfortunately|we regret|regret to inform|not progressed further|not been selected|not (be )?moving forward|other candidates|'
+        r'unfortunately|we regret|move forward with (another|other|different)|regret to inform|not progressed further|not been selected|not (be )?moving forward|other candidates|'
         r'decided to proceed with|position has been filled|not shortlisted|'
         r'not (be )?(proceeding|going forward)|pursue other|no longer (being )?considered|will not be progressing', re.I)),
 ]
@@ -87,7 +87,10 @@ def _body(msg):
 
 def classify(sender, subject, body):
     """Return (kind, label) for an employer reply, or None."""
-    if NOT_EMPLOYER.search(sender):
+    # Indeed relays real employer replies: "An update on your application from <company>"
+    indeed_update = re.search(r'indeed\.com', sender, re.I) and re.search(
+        r'update on your application from|your application (to|for) ', subject, re.I)
+    if NOT_EMPLOYER.search(sender) and not indeed_update:
         return None
     if re.match(r'\W*job\s*[|/]', subject, re.I):     # job-board recruiter broadcast ("Job | X in Y")
         return None
