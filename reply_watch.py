@@ -94,6 +94,8 @@ def classify(sender, subject, body):
         return None
     if re.match(r'\W*job\s*[|/]', subject, re.I):     # job-board recruiter broadcast ("Job | X in Y")
         return None
+    if re.search(r'^\W*reminder\W.*complete (your |the )?application', subject, re.I):
+        return None                                   # "finish your application" nudge, not an employer reply
     head = f"{subject} {body[:4000]}"
     if not ABOUT_APPLICATION.search(head):
         return None
