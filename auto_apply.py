@@ -189,9 +189,16 @@ def intl_dev_near_south(job):
                 or not _NONSOUTH_TXT.search(where))
 
 
+# Mumbai and its suburbs are excluded outright (Pavan, 9 Dec 2026: cost of living; declined the FCDO Mumbai
+# interview for that reason), unless the same posting also offers a South India city or remote work.
+_EXCLUDED_CITY_TXT = re.compile(r'mumbai|navi mumbai|thane|bandra|andheri|powai|bombay', re.I)
+
+
 def south_ok(job):
-    """South India, remote, or unspecified city: normal bar. Other cities: fit 7+ only."""
+    """South India, remote, or unspecified city: normal bar. Mumbai: never. Other cities: fit 7+ only."""
     where = f"{job.get('location', '')} {job.get('title', '')}"
+    if _EXCLUDED_CITY_TXT.search(where) and not (_SOUTH_TXT.search(where) or _REMOTE_TXT.search(where)):
+        return False
     if _SOUTH_TXT.search(where) or _REMOTE_TXT.search(where) or not _NONSOUTH_TXT.search(where):
         return True
     if intl_dev_near_south(job):
