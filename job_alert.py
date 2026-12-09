@@ -398,6 +398,8 @@ AGRI_FOOD_ORGS = {
     "dehaat", "ninjacart", "arya.ag", "arya collateral", "agrostar",
     "cropin", "jai kisan", "samunnati", "waycool", "gramophone", "bighaat",
     "fasal", "agnext", "akshayakalpa", "kisankonnect",
+    "stellapps", "satsure", "vegrow", "unnati", "absolute", "sea6", "bharat rohan",
+    "kisan network", "farmers fresh zone", "agrowave", "krishitantra", "jivabhumi",
     "agrevolution", "farmart", "gdc agri", "otipy", "ergos",
     "rabobank", "nafed", "amul",
     # Food and grocery companies with policy / regulatory teams (role family 1).
@@ -1420,6 +1422,7 @@ LINKEDIN_COMPANIES = [
     "Zepto", "Swiggy", "BigBasket", "Licious", "Country Delight",
     # 2 Agri-commodity and agritech
     "Cargill", "ofi", "Syngenta", "DeHaat", "Ninjacart", "Cropin", "Samunnati", "Arya.ag",
+    "WayCool", "Stellapps", "SatSure", "Vegrow",
     # 3 Government advisory
     "IPE Global", "Sattva Consulting", "Grant Thornton Bharat", "Dalberg", "IDinsight",
     # 5 Think tanks and institutes
