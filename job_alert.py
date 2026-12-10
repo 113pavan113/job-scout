@@ -2190,17 +2190,25 @@ def save_seen_jobs(seen_urls):
 
 # ─── TELEGRAM ──────────────────────────────────────────────────────────────────
 
-def send_telegram(message):
+def send_telegram(message, _plain=False):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         print("Telegram credentials not set — skipping.")
         return False
+    if _plain:
+        message = re.sub(r"<[^>]+>", "", message)
+        message = (message.replace("&lt;", "<").replace("&gt;", ">")
+                   .replace("&amp;", "&"))
+    if len(message) > 4000:
+        message = message[:3990] + "\n…"
     url  = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    data = urllib.parse.urlencode({
+    fields = {
         "chat_id":    TELEGRAM_CHAT_ID,
         "text":       message,
-        "parse_mode": "HTML",
         "disable_web_page_preview": "true",
-    }).encode("utf-8")
+    }
+    if not _plain:
+        fields["parse_mode"] = "HTML"
+    data = urllib.parse.urlencode(fields).encode("utf-8")
     req = urllib.request.Request(url, data=data, method="POST")
     req.add_header("Content-Type", "application/x-www-form-urlencoded")
     try:
@@ -2211,6 +2219,11 @@ def send_telegram(message):
                 return True
             else:
                 print(f"Telegram error: {result}")
+    except urllib.error.HTTPError as e:
+        print(f"Telegram send failed: {e}")
+        if e.code == 400 and not _plain:
+            print("Telegram: retrying as plain text (HTML parse problem or length).")
+            return send_telegram(message, _plain=True)
     except Exception as e:
         print(f"Telegram send failed: {e}")
     return False
