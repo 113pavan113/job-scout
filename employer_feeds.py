@@ -12,7 +12,7 @@ import html
 import json
 import re
 import urllib.request
-from datetime import date
+from datetime import date, datetime
 
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -120,6 +120,9 @@ ORG_PAGES = [
     ("Kerala CMD (state projects incl. KERA)", "https://cmd.kerala.gov.in/recruitment/",     "Kerala",    r'cmd\.kerala\.gov\.in/recruitment/.+'),
     ("German Consulate Bengaluru", "https://india.diplo.de/in-en/ueber-uns/bengaluru",      "Bengaluru", r'/ueber-uns/bengaluru/.*\d{5,}'),
     ("German Consulate Chennai",   "https://india.diplo.de/in-en/ueber-uns/chennai",        "Chennai",   r'/ueber-uns/chennai/.*\d{5,}'),
+    # Bengaluru / South India bodies read directly (11 Dec 2026)
+    ("Coffee Board",               "https://coffeeboard.gov.in/",                           "Bengaluru", r'coffeeboard\.gov\.in/.+\.pdf|recruitmentcoffeeboard'),
+    ("APMAS (SHG and FPO livelihoods)", "https://apmas.org/vacancies.php",                  "Hyderabad", r'apmas\.org/pdf/jds/'),
 ]
 _NOT_A_JOB = re.compile(r'view notification|rank list|corrigendum|addendum|result|answer key|admit card|'
                         r'interview schedule|shortlist|syllabus|^recruitment$|^careers?$', re.I)
@@ -152,8 +155,73 @@ def _org_page(name, url, city, link_rx):
     return jobs[:15]
 
 
+_CITY = re.compile(r'bengaluru|bangalore|chennai|hyderabad|kochi|mysuru|mysore|coimbatore|delhi|mumbai|pune|'
+                   r'gurugram|gurgaon|noida|kolkata|bhubaneswar|odisha|jaipur|lucknow|remote|across india|pan.india', re.I)
+
+
+def _janaagraha():
+    """Janaagraha (Bengaluru civic and policy think tank): roles are cards, not links."""
+    page = _get("https://www.janaagraha.org/careers/", timeout=40)
+    jobs = []
+    for card in re.split(r'<div class="open-poisitions-col"', page)[1:]:
+        link = re.search(r'hid-permalink" value="([^"]+)"', card)
+        title = re.search(r'<h3[^>]*>(.*?)</h3>', card, re.S)
+        if not (link and title):
+            continue
+        loc = re.search(r'open-poisitions-loc.*?</svg>\s*</div>\s*<div[^>]*>(.*?)</div>', card, re.S)
+        where = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', loc.group(1)))).strip() if loc else ""
+        jobs.append(_job(html.unescape(re.sub(r'<[^>]+>', '', title.group(1))), "Janaagraha",
+                         where or "Bengaluru", link.group(1)))
+    return jobs
+
+
+REBOUNCE_URL = "https://rebouncecareers.com/job-opening/"
+_RB_SKIP = re.compile(r'fellowship|internship|\bintern\b|scholarship|young leaders|exchange program', re.I)
+
+
+def _rebounce():
+    """Rebounce Careers: curated policy, embassy, ministry and think-tank openings (candidate's pick, 11 Dec 2026).
+
+    One long page of cards ("<Org> is Hiring a <Role>!" + qualification, experience,
+    location, pay, deadline) each closed by an "Apply Now" link to the employer.
+    Newest first; expired deadlines, fellowships and internships are dropped.
+    """
+    page = _get(REBOUNCE_URL, timeout=60)
+    body = re.sub(r'(?s)<(script|style).*?</\1>', '', page)
+    jobs, prev, today = [], 0, date.today()
+    for m in re.finditer(r'<a\b[^>]*href="([^"#]+)"[^>]*>\s*(?:<[^>]+>\s*)*Apply Now', body, re.I):
+        card = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', body[prev:m.start()]))).strip()
+        prev = m.end()
+        head = re.search(r'([^!?.]{3,140}?(?:is Hiring|are Hiring|Applications are Open|is Inviting|Invites)[^!]{2,160})!', card, re.I)
+        if not head:
+            continue
+        title = head.group(1).strip()
+        if _RB_SKIP.search(title):
+            continue
+        dl = re.search(r'Deadline\s*:\s*(\d{1,2})(?:st|nd|rd|th)?\s+([A-Za-z]+),?\s+(20\d\d)', card)
+        if dl:
+            try:
+                if datetime.strptime(" ".join(dl.groups()), "%d %B %Y").date() < today:
+                    continue
+            except ValueError:
+                pass
+        loc = re.search(r'Location\s*:\s*(.+?)(?=\s+(?:Remuneration|Salary|Stipend|Application|Apply|Fellowship|Duration|Work Experience)\b|$)', card)
+        org = re.split(r'\s+(?:is|are)\s+(?:Hiring|Inviting)', title, 1, flags=re.I)[0]
+        role = re.sub(r'^.*?(?:is|are)\s+Hiring\s+(?:an?\s+)?', '', title, flags=re.I)
+        role = re.sub(r'^for\s+', '', role, flags=re.I)
+        details = card[head.end():][:600]
+        jobs.append(_job(role if role != title else title, org[:80],
+                         (loc.group(1).strip() if loc else "India"), m.group(1), description=details))
+        if len(jobs) >= 60:
+            break
+    return jobs
+
+
+CUSTOM = [("Janaagraha", _janaagraha), ("Rebounce Careers", _rebounce)]
+
+
 def fetch_employer_jobs():
-    print(f"\n[{SOURCE}] Checking {len(WORKDAY) + len(WORKABLE) + len(ZOHO) + len(ORG_PAGES)} employer career sites...")
+    print(f"\n[{SOURCE}] Checking {len(WORKDAY) + len(WORKABLE) + len(ZOHO) + len(ORG_PAGES) + len(CUSTOM)} employer career sites...")
     jobs = []
     for fn, rows in ((_workday, WORKDAY), (_workable, WORKABLE), (_zoho, ZOHO), (_org_page, ORG_PAGES)):
         for row in rows:
@@ -163,5 +231,12 @@ def fetch_employer_jobs():
                 jobs.extend(found)
             except Exception as e:
                 print(f"  [{SOURCE}] {row[0]}: {type(e).__name__}: {str(e)[:80]}")
+    for name, fn in CUSTOM:
+        try:
+            found = fn()
+            print(f"  [{SOURCE}] {name}: {len(found)}")
+            jobs.extend(found)
+        except Exception as e:
+            print(f"  [{SOURCE}] {name}: {type(e).__name__}: {str(e)[:80]}")
     print(f"[{SOURCE}] {len(jobs)} India / remote openings.")
     return jobs

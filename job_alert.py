@@ -1237,8 +1237,10 @@ def scrape_undp():
 #
 # Not covered, because their pages are built with JavaScript: APEDA, ICAR,
 # Invest India, NCEL, NABARD and the Karnataka department sites (KAPPEC,
-# Sanjeevini, Watershed, Horticulture). Coffee Board's page errors out and
-# NIRDPR's portal lists no openings in a parseable form.
+# Sanjeevini, Watershed, Horticulture). NIRDPR, Cashew EPC and Ground Zero's
+# job board have broken TLS certificates, so Cowork checks them in Chrome.
+# Coffee Board, APMAS, Janaagraha and Rebounce Careers are read in
+# employer_feeds.py.
 
 GOV_SOURCES = [
     # (name, vacancy page, location)
@@ -1449,6 +1451,12 @@ LINKEDIN_COMPANIES = [
     # 11 Cooperatives, state-project consultancies, foreign missions
     "Karnataka Milk Federation", "IPE Global", "Grant Thornton Bharat", "British High Commission",
     "World Vegetable Center",
+    # 12 Bengaluru / South India employers whose titles miss the keyword sweep (11 Dec 2026)
+    "Tata Consumer Products", "Britannia Industries", "Diageo", "United Breweries",
+    "Jumbotail", "Akshayakalpa", "Ground Zero",
+    "Janaagraha", "CSTEP", "Public Affairs Centre", "Azim Premji University",
+    "Rohini Nilekani Philanthropies", "Wipro Foundation", "Infosys Foundation", "Societal Platform",
+    "APMAS", "DHAN Foundation", "MYRADA", "ACCESS Livelihoods", "Hand in Hand India",
 ]
 LINKEDIN_COMPANY_PAGES = 2
 
