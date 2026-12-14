@@ -35,14 +35,15 @@ NOT_EMPLOYER = re.compile(
     r'indeed\.com|glassdoor|notify-noreply@google|calendar-notification@google|'
     r'@naukri\.com|naukri\.com>|@hirist|@instahyre|@apna|@timesjobs|@ambitionbox|michaelpage|newsletter|noreply@medium|'
     r'@nse\.co\.in|@bseindia|sharekhan|@axis|@hdfc|@icici|@sbi|makemytrip|flipkart|amazon\.in|'
-    r'swiggy|zomato|uber|ola|paytm|phonepe|@substack|fyers|upstox|zerodha|groww|@quora|@youtube|@facebook|@instagram',
+    r'swiggy|zomato|uber|ola|paytm|phonepe|@substack|fyers|upstox|zerodha|groww|@quora|@youtube|@facebook|@instagram|@e\.read\.ai|read\.ai|otter\.ai|fireflies\.ai',
     re.IGNORECASE)
 
 KINDS = [  # first match wins
     ("offer",      "🎉 OFFER",      re.compile(r'\boffer letter\b|\bpleased to offer\b|\boffer of employment\b|\bjob offer\b', re.I)),
     ("cancelled",  "⚠️ CANCELLED/RESCHEDULED", re.compile(
         r'^\W*(cancell?ed|updated) (event|invitation)|interview (has been |is )?(cancell?ed|postponed|rescheduled)|'
-        r'(cancell?ed|postponed|rescheduled) (the |your )?interview', re.I)),
+        r'(cancell?ed|postponed|rescheduled) (the |your )?interview|'
+        r'(would like to|need to|have to|must|to) reschedule (the |your )?(interview|call|meeting)|reschedule your interview', re.I)),
     ("interview",  "🟢 INTERVIEW",  re.compile(
         r'(invite|invitation|invited|schedule[ds]?|shortlisted|selected)\W+(\w+\W+){0,6}interview|'
         r'interview (invite|invitation|schedule\b|slot|details|call|round|on \w+day)|'
