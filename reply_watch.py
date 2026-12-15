@@ -56,7 +56,8 @@ KINDS = [  # first match wins
     ("rejection",  "🔴 rejected",   re.compile(
         r'unfortunately|we regret|move forward with (another|other|different)|regret to inform|not progressed further|not been selected|not (be )?moving forward|other candidates|'
         r'decided to proceed with|position has been filled|not shortlisted|'
-        r'not (be )?(proceeding|going forward)|not be considering you|not considering you|pursue other|no longer (being )?considered|will not be progressing', re.I)),
+        r'not (be )?(proceeding|going forward)|not be considering you|not considering you|pursue other|no longer (being )?considered|will not be progressing|'
+        r'decided not to (take|move|proceed)|not to take your application ahead|not working out|cannot process your candidature|isn.t progressing', re.I)),
 ]
 # "Thanks for applying, we will contact you if..." — an acknowledgement, not an invite
 ACK = re.compile(r'thank you (very much )?for (your )?(interest|applying|application)|'
@@ -106,7 +107,11 @@ def classify(sender, subject, body):
     # Ignore the quoted earlier mails in a reply chain when judging the newest message
     newest = re.split(r'\bOn .{5,80} wrote:', head, maxsplit=1)[0]
     plain_ack = ACK.search(newest) and not LINK.search(newest)
+    rejected = next((rx for k, _, rx in KINDS if k == "rejection"), None)
     for kind, label, rx in KINDS:
+        # Rejection boilerplate often warns about 'job offer' scams; a clear rejection beats a weak offer match
+        if kind == "offer" and rejected and rejected.search(newest):
+            continue
         if plain_ack and kind in ("interview", "assessment"):
             continue
         if rx.search(newest):
