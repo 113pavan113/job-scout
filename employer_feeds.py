@@ -122,6 +122,7 @@ ORG_PAGES = [
     ("German Consulate Chennai",   "https://india.diplo.de/in-en/ueber-uns/chennai",        "Chennai",   r'/ueber-uns/chennai/.*\d{5,}'),
     # Bengaluru / South India bodies read directly (11 Dec 2026)
     ("Coffee Board",               "https://coffeeboard.gov.in/",                           "Bengaluru", r'coffeeboard\.gov\.in/.+\.pdf|recruitmentcoffeeboard'),
+    ("Netherlands Embassy",        "https://www.netherlandsandyou.nl/web/india/about-us/vacancies", "New Delhi", r'/vacanc[^"]*/.+'),
     ("APMAS (SHG and FPO livelihoods)", "https://apmas.org/vacancies.php",                  "Hyderabad", r'apmas\.org/pdf/jds/'),
 ]
 _NOT_A_JOB = re.compile(r'view notification|rank list|corrigendum|addendum|result|answer key|admit card|'

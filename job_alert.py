@@ -1630,6 +1630,8 @@ LINKEDIN_KOCHI_QUERIES = [
 # Bangalore (GIZ / embassy trade offices in Delhi, standards bodies, food-
 # policy teams in Gurugram). The candidate is open to moving for the right role.
 LINKEDIN_INDIA_QUERIES = [
+    # Embassies and trade offices (17 Dec 2026): the candidate wants every relevant one.
+    "embassy", "high commission", "consulate", "trade commissioner", "economic and commercial officer",
     "agriculture policy", "food policy", "trade policy", "public policy food",
     "government affairs food", "corporate affairs FMCG", "GIZ",
     "programme officer agriculture", "trade advisor embassy",
@@ -1897,6 +1899,24 @@ BANGALORE_BONUS = 4
 
 ROLE_ONLY_CORE = {"programme officer", "program officer"}
 DIPLOMATIC_ORG = re.compile(r'embassy|high commission|consulate|delegation of the european union', re.IGNORECASE)
+# Embassies, high commissions, consulates and foreign trade-promotion offices. The candidate applies to
+# these himself (17 Dec 2026): they are always alerted in their own Telegram section and never queued for
+# automatic applications. India's FTAs (UK CETA, EFTA TEPA, Oman, New Zealand, EU) grow these teams.
+MISSION_TXT = re.compile(
+    r'\bembassy\b|high commission|\bconsulate\b|consul general|delegation of the european union|'
+    r'eu delegation|foreign,? commonwealth|\bfcdo\b|department for business and trade|'
+    r'austrade|business france|\bjetro\b|\bkotra\b|swiss business hub|enterprise ireland|\bnzte\b|'
+    r'new zealand trade and enterprise|innovation norway|business sweden|flanders investment|'
+    r'italian trade agency|\bice agenzia|netherlands business support|\bnbso\b|'
+    r'state department|u\.?s\.? mission', re.IGNORECASE)
+_NOT_MISSION = re.compile(r'embassy (group|reit|office parks|developments|services|property|tech|lake)', re.IGNORECASE)
+
+
+def is_mission_job(job):
+    """An embassy / high commission / consulate / foreign trade-office job."""
+    text = f"{job.get('org', '')} {job.get('title', '')}"
+    return bool(MISSION_TXT.search(text)) and not _NOT_MISSION.search(text)
+
 
 
 def score_job(job):
@@ -2162,6 +2182,12 @@ def ai_rerank(jobs):
                 continue
             score, reason = scores[n]
             j["ai_score"], j["ai_reason"] = score, reason
+            if is_mission_job(j) and score >= 3:
+                # Embassy / trade-office roles: the candidate decides himself, so a fairly
+                # relevant one (3+) is always shown in the embassy section.
+                j["relevance"] = "HIGH" if score >= 8 else "MEDIUM" if score >= 6 else "LOW"
+                kept.append(j)
+                continue
             if score < AI_MIN_SCORE:
                 # ...unless the keywords were strong. Gemini is not consistent
                 # across runs: it scored IISc "Program Manager, Strategy & Ops"
@@ -2333,6 +2359,13 @@ def build_alert_messages(new_jobs, total_jobs):
     ]
 
     sections = []
+    missions = [j for j in new_jobs if is_mission_job(j)]
+    if missions:
+        sections.append((f"🏛 <b>EMBASSY / TRADE OFFICE — apply yourself</b>  ({len(missions)})",
+                         [_job_lines(j, bold=True) for j in missions]))
+        high   = [j for j in high if not is_mission_job(j)]
+        medium = [j for j in medium if not is_mission_job(j)]
+        low    = [j for j in low if not is_mission_job(j)]
     if high:
         sections.append(("🟢 <b>HIGH MATCH</b>", [_job_lines(j, bold=True)  for j in high]))
     if medium:
@@ -2641,6 +2674,8 @@ def main():
         if not j.get("non_fit") and TARGET_ROLE_TITLE.search(j["title"].replace("_", " ")):
             return True
         if j.get("public_body"):            # commodity boards, state projects, missions: titles are generic
+            return True
+        if is_mission_job(j):               # embassies and trade offices: always reach Gemini and the alert
             return True
         if j["relevance"] == "NO MATCH":
             return False

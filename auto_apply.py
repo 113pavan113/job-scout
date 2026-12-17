@@ -168,7 +168,7 @@ _NONSOUTH_TXT = re.compile(r'delhi|ncr|gurgaon|gurugram|noida|faridabad|ghaziaba
                            r'maharashtra|gujarat|rajasthan|uttar pradesh|bihar|haryana|punjab|odisha|'
                            r'west bengal|madhya pradesh|assam', re.I)
 NON_SOUTH_MIN_SCORE = 7
-# UN agencies, GIZ and similar international development employers (Pavan, 2 Dec 2026): in South India,
+# UN agencies, GIZ and similar international development employers (candidate's request, 2 Dec 2026): in South India,
 # near the South (Goa, Pune) or remote, a "fairly relevant" fit of 3+ is enough to queue them, advisory
 # roles included. Elsewhere in India they still need the normal non-South bar.
 INTL_DEV_ORG = re.compile(
@@ -189,8 +189,7 @@ def intl_dev_near_south(job):
                 or not _NONSOUTH_TXT.search(where))
 
 
-# Mumbai and its suburbs are excluded outright (Pavan, 9 Dec 2026: cost of living; declined the FCDO Mumbai
-# interview for that reason), unless the same posting also offers a South India city or remote work.
+# Mumbai and its suburbs are excluded outright (candidate's choice, 9 Dec 2026: cost of living), unless the same posting also offers a South India city or remote work.
 _EXCLUDED_CITY_TXT = re.compile(r'mumbai|navi mumbai|thane|bandra|andheri|powai|bombay', re.I)
 
 
@@ -457,6 +456,15 @@ def find_application_email(text):
 REMOTE = re.compile(r'remote|work from home|\bwfh\b|anywhere|worldwide|home[- ]based|telecommut|virtual', re.I)
 
 
+def _MISSION(job):
+    import sys
+    main = sys.modules.get("job_alert") or sys.modules.get("__main__")
+    fn = getattr(main, "is_mission_job", None)
+    if fn is None:
+        from job_alert import is_mission_job as fn
+    return fn(job)
+
+
 def eligible(job, is_bangalore):
     loc = (job.get("location") or "").lower()
     if not (is_bangalore(job) or REMOTE.search(loc + " " + job.get("title", ""))):
@@ -565,7 +573,8 @@ def _run(jobs, ai_call, fetch_page, fetch_bytes, notify, is_bangalore):
     sent_today = sum(1 for e in applied if e.get("date") == today and e.get("method") == "email")
     can_send  = bool(GMAIL_APP_PASSWORD and APPLICANT_EMAIL) and os.path.exists(CV_FILE)
 
-    todo = [j for j in jobs if eligible(j, is_bangalore) and _key(j) not in done_keys]
+    # Embassy / trade-office jobs are alerted, never auto-applied: the candidate applies himself.
+    todo = [j for j in jobs if eligible(j, is_bangalore) and _key(j) not in done_keys and not _MISSION(j)]
     north = [j for j in todo if not south_ok(j)]
     todo = [j for j in todo if south_ok(j)]
     if north:
