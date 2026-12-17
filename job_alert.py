@@ -2376,6 +2376,41 @@ def build_alert_messages(new_jobs, total_jobs):
     return _split_into_messages(header, sections)
 
 
+EMBASSY_FILE = os.path.join(DATA_DIR, "EMBASSY_JOBS.md")
+_EMB_ROW  = re.compile(r'^\|(.+)\|\s*$')
+_EMB_LINK = re.compile(r'\((https?://[^)\s]+)\)|(https?://\S+?)(?=\s*\||\s*$)')
+
+
+def send_embassy_list(seen_urls):
+    """Send rows of EMBASSY_JOBS.md not sent before; return their seen-keys ("emb:<url>")."""
+    if not os.path.exists(EMBASSY_FILE):
+        return set()
+    new = []
+    for line in open(EMBASSY_FILE, encoding="utf-8"):
+        m = _EMB_ROW.match(line.strip())
+        if not m or "---" in line or "Mission" in line and "Role" in line:
+            continue
+        link = _EMB_LINK.search(line)
+        if not link:
+            continue
+        url = link.group(1) or link.group(2)
+        if "emb:" + url in seen_urls:
+            continue
+        cells = [c.strip() for c in m.group(1).split("|")]
+        new.append(("emb:" + url, cells, url))
+    if not new:
+        return set()
+    msg = [f"🏛 <b>Embassy / trade office jobs for you to apply</b>  ({len(new)} new, found by Cowork)", ""]
+    for _, cells, url in new[:25]:
+        text = " · ".join(html.escape(re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', c)) for c in cells[:6] if c)
+        msg += [f"• {text}", f'  <a href="{url}">Open →</a>', ""]
+    sent = set()
+    for part in _split_into_messages(msg[:1], [("", [msg[i:i + 3] for i in range(2, len(msg), 3)])]):
+        if not send_telegram(part):
+            return sent
+    return {k for k, _, _ in new[:25]}
+
+
 def build_bangalore_spotlight(new_jobs, all_jobs):
     """Return a Telegram message highlighting Bangalore-only new jobs.
     Returns None if there are no Bangalore matches."""
@@ -2761,10 +2796,18 @@ def main():
         )
         send_telegram(warn)
 
+    # Embassy finds that Cowork logged in the private EMBASSY_JOBS.md (it does not apply to them):
+    # forward each new row to Telegram once, so the candidate can apply himself.
+    emb_sent = set()
+    try:
+        emb_sent = send_embassy_list(seen_urls)
+    except Exception as e:
+        print(f"Embassy list not sent: {type(e).__name__}: {e}")
+
     if delivered:
-        save_seen_jobs(seen_urls | {j["url"] for j in candidates})
+        save_seen_jobs(seen_urls | {j["url"] for j in candidates} | emb_sent)
     else:
-        save_seen_jobs(seen_urls)
+        save_seen_jobs(seen_urls | emb_sent)
         print("Telegram delivery failed — this run's matches stay unseen and will be retried.")
 
     # Apply by email to strong Bangalore matches; Telegram kits for the rest
