@@ -35,7 +35,7 @@ NOT_EMPLOYER = re.compile(
     r'indeed\.com|glassdoor|notify-noreply@google|calendar-notification@google|'
     r'@naukri\.com|naukri\.com>|@hirist|@instahyre|@apna|@timesjobs|@ambitionbox|michaelpage|newsletter|noreply@medium|'
     r'@nse\.co\.in|@bseindia|sharekhan|@axis|@hdfc|@icici|@sbi|makemytrip|flipkart|amazon\.in|'
-    r'swiggy|zomato|uber|ola|paytm|phonepe|@substack|fyers|upstox|zerodha|groww|@quora|@youtube|@facebook|@instagram|@e\.read\.ai|read\.ai|otter\.ai|fireflies\.ai',
+    r'@(?!careers\.)(?:[\w-]+\.)*(?:swiggy|zomato|uber|olacabs|ola|paytm|phonepe)\.(?:com|in)|@substack|fyers|upstox|zerodha|groww|@quora|@youtube|@facebook|@instagram|@e\.read\.ai|read\.ai|otter\.ai|fireflies\.ai',
     re.IGNORECASE)
 
 KINDS = [  # first match wins
