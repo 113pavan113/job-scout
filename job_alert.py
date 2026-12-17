@@ -1457,6 +1457,9 @@ LINKEDIN_COMPANIES = [
     "Janaagraha", "CSTEP", "Public Affairs Centre", "Azim Premji University",
     "Rohini Nilekani Philanthropies", "Wipro Foundation", "Infosys Foundation", "Societal Platform",
     "APMAS", "DHAN Foundation", "MYRADA", "ACCESS Livelihoods", "Hand in Hand India",
+    # Bengaluru policy organisations outside agriculture (urban, governance, tech policy)
+    "eGov Foundation", "Aapti Institute", "Centre for Internet and Society", "IT for Change", "iSPIRT",
+    "Agami", "DAKSH", "Omidyar Network India", "Nasscom", "Prosperiti",
 ]
 LINKEDIN_COMPANY_PAGES = 2
 
@@ -1600,6 +1603,8 @@ LINKEDIN_BLR_QUERIES = [
     # "DAAD" / "Indo-German" / "KfW" loosely and returned IT and sales noise.
     # Those employers are caught by Impactpool queries and by the org lists.
     "GIZ",
+    # Bengaluru: policy roles in ANY domain, not only agriculture (17 Dec 2026)
+    "urban policy", "urban governance", "public policy", "research manager policy", "climate policy", "tech policy", "public finance policy", "education policy", "state capacity",
 ]
 
 # Delhi NCR keeps a lighter sweep — the UN/Delhi pipeline is already well fed
