@@ -2340,9 +2340,26 @@ def _split_into_messages(header_lines, sections):
     return messages
 
 
+_REMOTE_LOC = re.compile(r'remote|work from home|\bwfh\b|home.?based|anywhere in india', re.IGNORECASE)
+OTHER_CITY_MIN_FIT = 7   # outside South India / remote, only strong fits are shown (Bengaluru is the goal)
+
+
+def south_or_remote(j):
+    return location_priority(j) <= 1 or bool(_REMOTE_LOC.search(f"{j.get('location', '')} {j['title']}"))
+
+
 def build_alert_messages(new_jobs, total_jobs):
-    """Return a list of Telegram message strings covering ALL new jobs."""
+    """Return Telegram messages: embassies, then Bengaluru / South India / remote in full, then other
+    cities only at fit 7+ (the rest are counted, and stay in the CSV / HTML)."""
     run_time = datetime.now().strftime("%d %b %Y, %I:%M %p")
+    shown, hidden = [], 0
+    for j in new_jobs:
+        if is_mission_job(j) or south_or_remote(j) or (j.get("ai_score") or 0) >= OTHER_CITY_MIN_FIT \
+                or ("ai_score" not in j and j["relevance"] == "HIGH"):
+            shown.append(j)
+        else:
+            hidden += 1
+    new_jobs = shown
     high   = [j for j in new_jobs if j["relevance"] == "HIGH"]
     medium = [j for j in new_jobs if j["relevance"] == "MEDIUM"]
     low    = [j for j in new_jobs if j["relevance"] == "LOW"]
@@ -2361,7 +2378,7 @@ def build_alert_messages(new_jobs, total_jobs):
         f"HIGH: {len(high)}  ·  MEDIUM: {len(medium)}  ·  LOW: {len(low)}",
         f"Sources: {source_summary}",
         f"Total tracked: {total_jobs}",
-    ]
+    ] + ([f"<i>{hidden} more outside South India below fit {OTHER_CITY_MIN_FIT} not shown</i>"] if hidden else [])
 
     sections = []
     missions = [j for j in new_jobs if is_mission_job(j)]
@@ -2371,12 +2388,19 @@ def build_alert_messages(new_jobs, total_jobs):
         high   = [j for j in high if not is_mission_job(j)]
         medium = [j for j in medium if not is_mission_job(j)]
         low    = [j for j in low if not is_mission_job(j)]
-    if high:
-        sections.append(("🟢 <b>HIGH MATCH</b>", [_job_lines(j, bold=True)  for j in high]))
-    if medium:
-        sections.append(("🟡 <b>MEDIUM MATCH</b>", [_job_lines(j, bold=False) for j in medium]))
-    if low:
-        sections.append((f"⚪ <b>LOW MATCH</b>  ({len(low)} jobs)", [_job_lines(j, bold=False) for j in low]))
+    blr   = [j for j in high + medium + low if location_priority(j) == 0]
+    south = [j for j in high + medium + low if south_or_remote(j) and location_priority(j) != 0]
+    other = [j for j in high + medium + low if not south_or_remote(j)]
+    for label, group in (("🏙 <b>BENGALURU</b>", blr),
+                         ("📍 <b>SOUTH INDIA · REMOTE</b>", south),
+                         (f"🗺 <b>OTHER CITIES (fit {OTHER_CITY_MIN_FIT}+)</b>", other)):
+        if not group:
+            continue
+        sections.append((f"{label}  ({len(group)})", []))
+        for tier, icon, bold in (("HIGH", "🟢", True), ("MEDIUM", "🟡", False), ("LOW", "⚪", False)):
+            jobs = [j for j in group if j["relevance"] == tier]
+            if jobs:
+                sections.append((f"{icon} <b>{tier}</b>", [_job_lines(j, bold=bold) for j in jobs]))
 
     return _split_into_messages(header, sections)
 
