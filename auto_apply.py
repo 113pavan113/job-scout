@@ -625,10 +625,27 @@ def _run(jobs, ai_call, fetch_page, fetch_bytes, notify, is_bangalore):
             print(f"  [auto-apply] kit (no posting text, Cowork reads the page): {job['title']}")
             continue
         email = find_application_email(text)
-        try:
-            app = write_application(job, text, ai_call, profile)
-        except Exception as e:
-            print(f"  [auto-apply] Gemini failed for {job['title']}: {e}")
+        app = None
+        for attempt in range(2):          # one retry: Gemini 503s are usually brief
+            try:
+                app = write_application(job, text, ai_call, profile)
+                break
+            except Exception as e:
+                print(f"  [auto-apply] Gemini failed for {job['title']}: {e}")
+                if attempt == 0:
+                    time.sleep(20)
+        if app is None:
+            # Don't lose a fitting job: queue a kit and let Cowork read the page and apply its own rules
+            if kits < MAX_KITS_PER_RUN and (job.get("ai_score") or 0) >= MIN_QUEUE_SCORE:
+                kits += 1
+                applied.append({"key": _key(job), "title": job["title"], "org": job["org"],
+                                "url": job["url"], "location": job.get("location", ""), "date": today, "ai_score": job.get("ai_score"),
+                                "subject": f"Application for {job['title']}",
+                                "body": ("(No cover letter yet: the AI writer was unavailable. "
+                                         "Cowork: open the job, read the description, check the skip rules, and write 150-200 "
+                                         "words from CV facts only if a cover letter is asked for.)"),
+                                "cv": os.path.relpath(pick_cv(job), DATA_DIR), "method": "kit"})
+                print(f"  [auto-apply] kit (AI writer down, Cowork reads the page): {job['title']}")
             continue
         time.sleep(7)                     # Gemini free-tier pacing
         if app.get("dealbreaker") and not real_dealbreaker(str(app["dealbreaker"])):
