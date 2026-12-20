@@ -251,7 +251,7 @@ _HARD_REASON = re.compile(
     r'finance|banking|M&A|deals|audit|insurance|pharma|health|clinical|medic|'
     r'engineering degree|technical (bachelor|degree)|\bB\.?E\b|B\.?Tech|law|LL\.?B|\bCA\b|chartered|'
     r'dairy techn|veterinar|carbon|GHG|energy model|urban plan|science degree|chemistry|'
-    r'language|reside|work (rights|permit|authori)|visa|outside India|junior|under 4|intern',
+    r'ph\.?d|doctorate|language|reside|work (rights|permit|authori)|visa|outside India|junior|under 4|intern',
     re.IGNORECASE)
 
 
