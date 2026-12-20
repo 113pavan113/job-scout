@@ -389,6 +389,10 @@ DEV_SECTOR_ORGS = {
 # sustainability desks — and Bangalore is India's agritech hub. Their IT and
 # engineering roles are still dropped by NON_FIT_TITLE below.
 AGRI_FOOD_ORGS = {
+    # South India food and agri corporates (20 Dec 2026)
+    "coromandel", "hatsun", "heritage foods", "milky mist", "id fresh", "mtr foods", "orkla",
+    "mother dairy", "adani wilmar", "awl agri", "haldiram", "parle", "ferrero", "kellogg", "mccain",
+    "mars", "danone", "jubilant foodworks", "more retail", "spencer", "dmart", "avenue supermarts",
     "cargill", "adm", "archer daniels", "ofi", "olam", "bunge",
     "louis dreyfus", "ed&f man", "ed f man", "wilmar", "viterra",
     "syngenta", "bayer crop", "corteva", "upl", "rallis", "dhanuka",
@@ -1605,6 +1609,8 @@ LINKEDIN_BLR_QUERIES = [
     "GIZ",
     # Bengaluru: policy roles in ANY domain, not only agriculture (17 Dec 2026)
     "urban policy", "urban governance", "public policy", "research manager policy", "climate policy", "tech policy", "public finance policy", "education policy", "state capacity",
+    # Corporate roles in his field, Bengaluru (20 Dec 2026)
+    "corporate relations", "sustainability manager", "CSR manager", "market research manager", "management consultant public sector", "stakeholder engagement manager", "economist",
 ]
 
 # Delhi NCR keeps a lighter sweep — the UN/Delhi pipeline is already well fed
@@ -1836,7 +1842,11 @@ TARGET_ROLE_TITLE = re.compile(
     r'strateg|business development|partnership|alliances|chief of staff|founder.?s office|'
     r'program(me)? (manager|lead|head|director|officer)|project (manager|lead)|\bpmu\b|'
     r'sustainab|\besg\b|market access|stakeholder|institutional|trade|export|'
-    r'agri|food|rural|livelihood|cooperative|value chain', re.IGNORECASE)
+    r'agri|food|rural|livelihood|cooperative|value chain|'
+    # Corporate roles in his field (20 Dec 2026: "all relevant corporate companies")
+    r'market intelligence|market research|commodit|responsible sourcing|sourcing|\bcsr\b|'
+    r'corporate (relations|social)|economist|research manager|management consult|strategy consult|'
+    r'business (excellence|planning)|stakeholder', re.IGNORECASE)
 
 POLICY_TEAM_TITLE = re.compile(
     r'policy|public affairs|corporate affairs|external affairs|government', re.IGNORECASE)
@@ -1847,6 +1857,9 @@ POLICY_TEAM_TITLE = re.compile(
 # government-facing roles count as a fit whatever the sector — they are the
 # transferable side of policy, trade-promotion and BD experience.
 GOOD_PRIVATE_ORGS = {
+    # Research, market intelligence and consulting corporates (20 Dec 2026)
+    "gartner", "kantar", "ipsos", "euromonitor", "mintel", "s&p global", "lseg", "fitch", "moody",
+    "frost & sullivan", "everstone", "zs associates", "ey-parthenon", "infosys consulting",
     # Consulting and advisory
     "deloitte", "ey", "ernst & young", "pwc", "pricewaterhouse", "kpmg",
     "mckinsey", "boston consulting", "bcg", "bain", "accenture", "grant thornton",
