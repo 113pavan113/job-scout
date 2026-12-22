@@ -57,7 +57,7 @@ KINDS = [  # first match wins
         r'unfortunately|we regret|move forward with (another|other|different)|regret to inform|not progressed further|not been selected|not (be )?moving forward|other candidates|'
         r'decided to proceed with|position has been filled|not shortlisted|'
         r'not (be )?(proceeding|going forward)|not be considering you|not considering you|pursue other|no longer (being )?considered|will not be progressing|'
-        r'selected another candidate|(profile|application) did not match|more closely match|decided not to (take|move|proceed)|not to take your application ahead|not working out|cannot process your candidature|isn.t progressing', re.I)),
+        r'selected another candidate|(profile|application) did not match|more closely match|decided not to (take|move|proceed)|not to take your application ahead|not working out|cannot process your candidature|isn.t progressing|(has|have) not been successful|(was|were) unsuccessful|unsuccessful on this occasion|not (be )?taking your (application|candidacy) (forward|further)|will not be (moving|taking) (you )?forward', re.I)),
 ]
 # "Thanks for applying, we will contact you if..." — an acknowledgement, not an invite
 ACK = re.compile(r'thank you (very much )?for (your )?(interest|applying|application)|'
