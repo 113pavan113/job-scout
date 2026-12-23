@@ -105,7 +105,7 @@ def classify(sender, subject, body):
     if not ABOUT_APPLICATION.search(head):
         return None
     # Ignore the quoted earlier mails in a reply chain when judging the newest message
-    newest = re.split(r'\bOn .{5,80} wrote:', head, maxsplit=1)[0]
+    newest = re.split(r'\bOn .{5,80} wrote:|-{3,}\s*Original Message\s*-{3,}|_{5,}\s*From:', head, maxsplit=1)[0]
     plain_ack = ACK.search(newest) and not LINK.search(newest)
     rejected = next((rx for k, _, rx in KINDS if k == "rejection"), None)
     for kind, label, rx in KINDS:
