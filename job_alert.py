@@ -1464,7 +1464,11 @@ LINKEDIN_COMPANIES = [
     # Bengaluru policy organisations outside agriculture (urban, governance, tech policy)
     "eGov Foundation", "Aapti Institute", "Centre for Internet and Society", "IT for Change", "iSPIRT",
     "Agami", "DAKSH", "Omidyar Network India", "Nasscom", "Prosperiti",
+    # 13 Companies whose business depends on government, and industry bodies (26 Dec 2026)
+    "Uber", "Rapido", "Ola", "Ather Energy", "Flipkart", "Amazon", "Meesho", "PhonePe", "Razorpay",
+    "Bosch", "Toyota Kirloskar", "Schneider Electric", "Volvo", "FKCCI", "BCIC", "IAMAI",
 ]
+LINKEDIN_COMPANIES = list(dict.fromkeys(LINKEDIN_COMPANIES))          # no repeated requests
 LINKEDIN_COMPANY_PAGES = 2
 
 
@@ -1611,7 +1615,14 @@ LINKEDIN_BLR_QUERIES = [
     "urban policy", "urban governance", "public policy", "research manager policy", "climate policy", "tech policy", "public finance policy", "education policy", "state capacity",
     # Corporate roles in his field, Bengaluru (20 Dec 2026)
     "corporate relations", "sustainability manager", "CSR manager", "market research manager", "management consultant public sector", "stakeholder engagement manager", "economist",
+    # Business + government roles at companies (26 Dec 2026). Trialled first: "procurement /
+    # category intelligence", "supplier sustainability", "market entry strategy" and
+    # "CSR partnerships" returned data, buying and marketing jobs, so they are not here.
+    "government business", "public sector partnerships", "B2G", "government programs manager",
+    "industry affairs", "policy and strategy", "strategic initiatives manager",
+    "ESG program manager", "competitive intelligence manager",
 ]
+LINKEDIN_BLR_QUERIES = list(dict.fromkeys(LINKEDIN_BLR_QUERIES))      # no repeated requests
 
 # Delhi NCR keeps a lighter sweep — the UN/Delhi pipeline is already well fed
 # by unjobs.org, Impactpool and ReliefWeb.
@@ -1646,7 +1657,7 @@ LINKEDIN_INDIA_QUERIES = [
     "agriculture policy", "food policy", "trade policy", "public policy food",
     "government affairs food", "corporate affairs FMCG", "GIZ",
     "programme officer agriculture", "trade advisor embassy",
-    "trade commissioner", "PMU agriculture", "sustainability standards agriculture",
+    "PMU agriculture", "sustainability standards agriculture",
     "responsible sourcing agriculture", "agri export policy",
 ]
 
@@ -1846,7 +1857,10 @@ TARGET_ROLE_TITLE = re.compile(
     # Corporate roles in his field (20 Dec 2026: "all relevant corporate companies")
     r'market intelligence|market research|commodit|responsible sourcing|sourcing|\bcsr\b|'
     r'corporate (relations|social)|economist|research manager|management consult|strategy consult|'
-    r'business (excellence|planning)|stakeholder', re.IGNORECASE)
+    r'business (excellence|planning)|stakeholder|'
+    # Business + government roles at companies (26 Dec 2026)
+    r'public sector|\bb2g\b|industry affairs|regulatory policy|competitive intelligence|'
+    r'market insights?|social impact', re.IGNORECASE)
 
 POLICY_TEAM_TITLE = re.compile(
     r'policy|public affairs|corporate affairs|external affairs|government', re.IGNORECASE)
